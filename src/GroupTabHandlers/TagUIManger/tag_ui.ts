@@ -101,6 +101,23 @@ export class TagUI {
     `
   }
 
+  public renderSearchPicker = async () => {
+    if (!this.movePicker) return
+    const groups = await this.cmdHandler.tabManager.getTabGroups({})
+    const items = groups
+      .map(
+        (g, i) =>
+          `<li class="truncate">${i + 1}. ${this.escapeHtml(g.title || `group ${g.id}`)}</li>`,
+      )
+      .join('')
+    this.movePicker.innerHTML = `
+      <div class="text-sm mt-2">
+        <div class="mb-1 text-gray-500">pick group to switch to:</div>
+        <ol class="list-none pl-0">${items}</ol>
+      </div>
+    `
+  }
+
   public tagInputKeyDown = async (event: any) => {
     if (event.keyCode === 32 || event.keyCode === 13) {
       //on press space or enter
@@ -128,6 +145,11 @@ export class TagUI {
 
       if (cmdReport.cmd === Cmd.NEW_TAB && cmdReport.args.length === 0) {
         await this.renderNewTabPicker()
+        return
+      }
+
+      if (cmdReport.cmd === Cmd.SEARCH && cmdReport.args.length === 0) {
+        await this.renderSearchPicker()
         return
       }
 

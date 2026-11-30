@@ -29,7 +29,7 @@ Once you have installed the GroupTabs extension, you can start using its feature
 - `add` or `a`: Add the current tab to a new or existing tab group specified by `<group-name>`.
 - `toggle` or `t`: Toggle the visibility of the tab group specified by `<group-name>`.
 - `remove` or `rm`: Remove the tab with the specified ID from its tab group.
-- `search` or `sr`: Search for a tab group with the given `<group-name>`.
+- `search` or `sr`: Switch to an existing tab group. Typing `sr` with no argument prompts a numbered list of all groups; type the number and press space/enter to confirm. Passing `<group-name>` directly skips the picker and switches to the first group whose title contains that substring (case-insensitive). The active tab in that group is focused and its window is brought to front.
 - `kill` or `k`: Close and remove the tab group with the given `<group-name>`.
 - `save` or `sv`: Save all open tabs to a new tab group with the specified `<group-name>`.
 - `restore` or `rs`: Restore the previously saved tab group with the given `<group-name>`.

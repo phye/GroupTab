@@ -132,14 +132,28 @@ export default class CmdHandler {
     }
 
     if (cmd === Cmd.SEARCH) {
+      const arg = args[0]
+      if (/^\d+$/.test(arg)) {
+        const groups = await this.tabManager.getTabGroups({})
+        const choice = parseInt(arg, 10)
+        if (choice < 1 || choice > groups.length) {
+          return { err: `invalid group number: ${arg}. pick 1..${groups.length}`, msg: '' }
+        }
+        try {
+          const { tab_id, title } = await this.tabManager.switchToGroup({
+            groupId: groups[choice - 1].id,
+          })
+          return { err: '', msg: `switched to group ${title} (tab_id: ${tab_id})` }
+        } catch (e) {
+          return { err: `${(e as Error).message}`, msg: '' }
+        }
+      }
       const { found, tab_id, title } = await this.tabManager.givenGroupNameSwitchToGroup({
-        groupName: args[0],
+        groupName: arg,
       })
       return {
         err: !found ? `group not found` : '',
-        msg: found
-          ? `switched to group ${title} (tab_id: ${tab_id})`
-          : `group ${args[0]} not found`,
+        msg: found ? `switched to group ${title} (tab_id: ${tab_id})` : `group ${arg} not found`,
       }
     }
 
