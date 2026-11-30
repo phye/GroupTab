@@ -61,7 +61,7 @@ export class TagUI {
         >)[c] || c),
     )
 
-  public renderMovePicker = async () => {
+  public renderMoveWindowPicker = async () => {
     if (!this.movePicker) return
     const groupId = await this.cmdHandler.tabManager.getCurrentGroupId()
     if (groupId === null) {
@@ -80,6 +80,28 @@ export class TagUI {
         <ol class="list-none pl-0">${items}</ol>
       </div>
     `
+  }
+
+  public renderMoveTabPicker = async () => {
+    if (!this.movePicker) return
+    const sourceGroupId = await this.cmdHandler.tabManager.getCurrentGroupId()
+    if (sourceGroupId === null) {
+      this.movePicker.innerHTML =
+        '<div class="text-sm text-red-500 mt-2">current tab is not in a group</div>'
+      return
+    }
+    const targets = await this.cmdHandler.tabManager.listGroupsInCurrentWindow({
+      exceptGroupId: sourceGroupId,
+    })
+    if (targets.length === 0) {
+      this.movePicker.innerHTML =
+        '<div class="text-sm text-red-500 mt-2">no other groups in current window</div>'
+      return
+    }
+    this.renderListPicker(
+      'pick target group (in current window):',
+      targets.map((t) => t.title),
+    )
   }
 
   private renderListPicker = (label: string, entries: string[]) => {
@@ -131,11 +153,6 @@ export class TagUI {
       console.log(JSON.stringify(cmdReport))
       console.log(`cmd is valid: ${cmdReport.cmd}`)
 
-      if (cmdReport.cmd === Cmd.MOVE && cmdReport.args.length === 0) {
-        await this.renderMovePicker()
-        return
-      }
-
       if (cmdReport.args.length === 0) {
         const pickers: Partial<Record<string, () => Promise<void>>> = {
           [Cmd.NEW_TAB]: this.renderNewTabPicker,
@@ -143,6 +160,8 @@ export class TagUI {
           [Cmd.ADD]: this.renderAddPicker,
           [Cmd.TOGGLE]: this.renderTogglePicker,
           [Cmd.KILL]: this.renderKillPicker,
+          [Cmd.MOVE_WINDOW]: this.renderMoveWindowPicker,
+          [Cmd.MOVE_TAB]: this.renderMoveTabPicker,
         }
         const picker = pickers[cmdReport.cmd]
         if (picker) {

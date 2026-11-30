@@ -275,6 +275,32 @@ export class TabsManager {
       })
   }
 
+  public async listGroupsInCurrentWindow({
+    exceptGroupId,
+  }: {
+    exceptGroupId?: number
+  } = {}): Promise<{ groupId: number; title: string }[]> {
+    const [activeTab] = await this.getTabs(this.getCurrentTabQuery)
+    if (!activeTab || activeTab.windowId === undefined) return []
+    const groups = await this.getTabGroups({ windowId: activeTab.windowId })
+    return groups
+      .filter((g) => g.id !== exceptGroupId)
+      .map((g) => ({ groupId: g.id, title: g.title || `group ${g.id}` }))
+  }
+
+  public async moveGroupNextToGroup({
+    sourceGroupId,
+    targetGroupId,
+  }: {
+    sourceGroupId: number
+    targetGroupId: number
+  }): Promise<void> {
+    const targetTabs = await this.getTabs({ groupId: targetGroupId })
+    if (targetTabs.length === 0) throw new Error('target group has no tabs')
+    const lastTargetIdx = Math.max(...targetTabs.map((t) => t.index))
+    await chrome.tabGroups.move(sourceGroupId, { index: lastTargetIdx + 1 })
+  }
+
   public async moveCurrentGroupToWindow({
     groupId,
     windowId,

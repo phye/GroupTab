@@ -17,7 +17,8 @@ export enum Cmd {
   SAVE = 'save',
   RESTORE = 'restore',
   COLLAPSE_ALL = 'collapse-all',
-  MOVE = 'move',
+  MOVE_WINDOW = 'move-window',
+  MOVE_TAB = 'move-tab',
   NEW_TAB = 'new-tab',
 }
 
@@ -61,8 +62,12 @@ export default class CmdHandler {
       alias: ['collapse-all', 'c'],
     },
     {
-      name: Cmd.MOVE,
-      alias: ['move', 'mv'],
+      name: Cmd.MOVE_WINDOW,
+      alias: ['move-window', 'mvw'],
+    },
+    {
+      name: Cmd.MOVE_TAB,
+      alias: ['move-tab', 'mvt'],
     },
     {
       name: Cmd.NEW_TAB,
@@ -201,7 +206,7 @@ export default class CmdHandler {
       return { err: '', msg: 'collapsed all tab groups' }
     }
 
-    if (cmd === Cmd.MOVE) {
+    if (cmd === Cmd.MOVE_WINDOW) {
       const groupId = await this.tabManager.getCurrentGroupId()
       if (groupId === null) {
         return { err: 'current tab is not in a group', msg: '' }
@@ -221,6 +226,32 @@ export default class CmdHandler {
       const target = targets[choice - 1]
       await this.tabManager.moveCurrentGroupToWindow({ groupId, windowId: target.windowId })
       return { err: '', msg: `moved group to window: ${target.title}` }
+    }
+
+    if (cmd === Cmd.MOVE_TAB) {
+      const sourceGroupId = await this.tabManager.getCurrentGroupId()
+      if (sourceGroupId === null) {
+        return { err: 'current tab is not in a group', msg: '' }
+      }
+      const targets = await this.tabManager.listGroupsInCurrentWindow({
+        exceptGroupId: sourceGroupId,
+      })
+      if (targets.length === 0) {
+        return { err: 'no other groups in current window', msg: '' }
+      }
+      const choice = parseInt(args[0], 10)
+      if (isNaN(choice) || choice < 1 || choice > targets.length) {
+        return {
+          err: `invalid group number: ${args[0]}. pick 1..${targets.length}`,
+          msg: '',
+        }
+      }
+      const target = targets[choice - 1]
+      await this.tabManager.moveGroupNextToGroup({
+        sourceGroupId,
+        targetGroupId: target.groupId,
+      })
+      return { err: '', msg: `moved group next to: ${target.title}` }
     }
 
     if (cmd === Cmd.NEW_TAB) {
