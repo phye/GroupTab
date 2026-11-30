@@ -18,6 +18,7 @@ export enum Cmd {
   RESTORE = 'restore',
   COLLAPSE_ALL = 'collapse-all',
   MOVE = 'move',
+  NEW_TAB = 'new-tab',
 }
 
 export interface ICmd {
@@ -62,6 +63,10 @@ export default class CmdHandler {
     {
       name: Cmd.MOVE,
       alias: ['move', 'mv'],
+    },
+    {
+      name: Cmd.NEW_TAB,
+      alias: ['new-tab', 'nt'],
     },
   ]
   public tabManager = new TabsManager()
@@ -182,6 +187,37 @@ export default class CmdHandler {
       const target = targets[choice - 1]
       await this.tabManager.moveCurrentGroupToWindow({ groupId, windowId: target.windowId })
       return { err: '', msg: `moved group to window: ${target.title}` }
+    }
+
+    if (cmd === Cmd.NEW_TAB) {
+      const arg = args[0]
+      if (/^\d+$/.test(arg)) {
+        const groups = await this.tabManager.getTabGroups({})
+        const currentGroupId = await this.tabManager.getCurrentGroupId()
+        const hasCurrent = currentGroupId !== null
+        const maxChoice = groups.length + (hasCurrent ? 1 : 0)
+        const choice = parseInt(arg, 10)
+        if (choice < 1 || choice > maxChoice) {
+          return { err: `invalid group number: ${arg}. pick 1..${maxChoice}`, msg: '' }
+        }
+        const groupId =
+          hasCurrent && choice === groups.length + 1
+            ? (currentGroupId as number)
+            : groups[choice - 1].id
+        try {
+          await this.tabManager.createTabInGroup({ groupId })
+          const group = await chrome.tabGroups.get(groupId)
+          return { err: '', msg: `opened new tab in group ${group.title || ''} (${groupId})` }
+        } catch (e) {
+          return { err: `${(e as Error).message}`, msg: '' }
+        }
+      }
+      try {
+        const { id, title } = await this.tabManager.newTabInGroup({ tabGroupName: arg })
+        return { err: '', msg: `opened new tab in group ${title} (${id})` }
+      } catch (e) {
+        return { err: `${(e as Error).message}`, msg: '' }
+      }
     }
 
     return { err: `No Handler for Cmd ${cmd} found`, msg: '' }

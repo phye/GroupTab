@@ -51,6 +51,16 @@ export class TagUI {
     if (this.movePicker) this.movePicker.innerHTML = ''
   }
 
+  private escapeHtml = (s: string) =>
+    s.replace(
+      /[&<>"']/g,
+      (c) =>
+        (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<
+          string,
+          string
+        >)[c] || c),
+    )
+
   public renderMovePicker = async () => {
     if (!this.movePicker) return
     const groupId = await this.cmdHandler.tabManager.getCurrentGroupId()
@@ -60,23 +70,33 @@ export class TagUI {
       return
     }
     const windows = await this.cmdHandler.tabManager.listTargetWindows()
-    const escape = (s: string) =>
-      s.replace(
-        /[&<>"']/g,
-        (c) =>
-          (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<
-            string,
-            string
-          >)[c] || c),
-      )
     const items = windows
-      .map((w, i) => `<li class="truncate">${i + 1}. ${escape(w.title)}</li>`)
+      .map((w, i) => `<li class="truncate">${i + 1}. ${this.escapeHtml(w.title)}</li>`)
       .concat(`<li>${windows.length + 1}. New window</li>`)
       .join('')
     this.movePicker.innerHTML = `
       <div class="text-sm mt-2">
         <div class="mb-1 text-gray-500">pick target window:</div>
         <ol class="list-none pl-0">${items}</ol>
+      </div>
+    `
+  }
+
+  public renderNewTabPicker = async () => {
+    if (!this.movePicker) return
+    const groups = await this.cmdHandler.tabManager.getTabGroups({})
+    const currentGroupId = await this.cmdHandler.tabManager.getCurrentGroupId()
+    const items = groups.map(
+      (g, i) =>
+        `<li class="truncate">${i + 1}. ${this.escapeHtml(g.title || `group ${g.id}`)}</li>`,
+    )
+    if (currentGroupId !== null) {
+      items.push(`<li>${groups.length + 1}. current group</li>`)
+    }
+    this.movePicker.innerHTML = `
+      <div class="text-sm mt-2">
+        <div class="mb-1 text-gray-500">pick target group:</div>
+        <ol class="list-none pl-0">${items.join('')}</ol>
       </div>
     `
   }
@@ -103,6 +123,11 @@ export class TagUI {
 
       if (cmdReport.cmd === Cmd.MOVE && cmdReport.args.length === 0) {
         await this.renderMovePicker()
+        return
+      }
+
+      if (cmdReport.cmd === Cmd.NEW_TAB && cmdReport.args.length === 0) {
+        await this.renderNewTabPicker()
         return
       }
 

@@ -83,3 +83,11 @@ export interface ITargetWindow {
 export interface IMoveCurrentGroupToWindowInput {
   windowId: number
 }
+
+export interface ICreateTabInGroupInput {
+  groupId: number
+}
+
+export interface INewTabInGroupInput {
+  tabGroupName?: string
+}
