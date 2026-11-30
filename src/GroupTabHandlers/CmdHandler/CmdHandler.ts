@@ -109,6 +109,30 @@ export default class CmdHandler {
       }
     }
   }
+
+  private resolveGroupArg = async (
+    arg: string,
+  ): Promise<{ err: string; name: string }> => {
+    if (!/^\d+$/.test(arg)) return { err: '', name: arg }
+    const groups = await this.tabManager.getTabGroups({})
+    const choice = parseInt(arg, 10)
+    if (choice < 1 || choice > groups.length) {
+      return { err: `invalid group number: ${arg}. pick 1..${groups.length}`, name: '' }
+    }
+    return { err: '', name: groups[choice - 1].title || '' }
+  }
+
+  private resolveSavedGroupArg = async (
+    arg: string,
+  ): Promise<{ err: string; name: string }> => {
+    if (!/^\d+$/.test(arg)) return { err: '', name: arg }
+    const names = await this.savedTabGroupManager.listSavedGroupNames()
+    const choice = parseInt(arg, 10)
+    if (choice < 1 || choice > names.length) {
+      return { err: `invalid saved group number: ${arg}. pick 1..${names.length}`, name: '' }
+    }
+    return { err: '', name: names[choice - 1] }
+  }
   public handleCmd = async ({ cmd, args }: ICmdHandlerInput): Promise<ICmdHandlerOutput> => {
     const noArgsCmds: string[] = [Cmd.COLLAPSE_ALL, Cmd.REMOVE]
     if (!noArgsCmds.includes(cmd)) {
@@ -116,12 +140,16 @@ export default class CmdHandler {
       if (check.err !== '') return check
     }
     if (cmd === Cmd.ADD) {
-      const { id, title } = await this.tabManager.addToGroup({ tabGroupName: args[0] })
+      const resolved = await this.resolveGroupArg(args[0])
+      if (resolved.err) return { err: resolved.err, msg: '' }
+      const { id, title } = await this.tabManager.addToGroup({ tabGroupName: resolved.name })
       return { err: '', msg: `added group ${title} with group_id ${id}` }
     }
     if (cmd === Cmd.TOGGLE) {
+      const resolved = await this.resolveGroupArg(args[0])
+      if (resolved.err) return { err: resolved.err, msg: '' }
       const { err, collapsed, groupId } = await this.tabManager.toggleGroupCollapse({
-        tabGroupName: args[0],
+        tabGroupName: resolved.name,
       })
       return { err, msg: `toggled group ${groupId} to collapsed state: ${collapsed}` }
     }
@@ -158,20 +186,28 @@ export default class CmdHandler {
     }
 
     if (cmd === Cmd.KILL) {
+      const resolved = await this.resolveGroupArg(args[0])
+      if (resolved.err) return { err: resolved.err, msg: '' }
       const { err, msg } = await this.tabManager.givenTabGroupDeleteTabGroup({
-        tabGroupName: args[0],
+        tabGroupName: resolved.name,
       })
       return { err, msg }
     }
 
     if (cmd === Cmd.SAVE) {
-      const { err, msg } = await this.savedTabGroupManager.saveTabGroup({ tabGroupName: args[0] })
+      const resolved = await this.resolveGroupArg(args[0])
+      if (resolved.err) return { err: resolved.err, msg: '' }
+      const { err, msg } = await this.savedTabGroupManager.saveTabGroup({
+        tabGroupName: resolved.name,
+      })
       return { err, msg }
     }
 
     if (cmd === Cmd.RESTORE) {
+      const resolved = await this.resolveSavedGroupArg(args[0])
+      if (resolved.err) return { err: resolved.err, msg: '' }
       const { err, msg } = await this.savedTabGroupManager.restoreTabGroup({
-        tabGroupName: args[0],
+        tabGroupName: resolved.name,
       })
       return { err, msg }
     }

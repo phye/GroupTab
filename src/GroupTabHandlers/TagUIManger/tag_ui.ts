@@ -82,40 +82,39 @@ export class TagUI {
     `
   }
 
-  public renderNewTabPicker = async () => {
+  private renderListPicker = (label: string, entries: string[]) => {
     if (!this.movePicker) return
-    const groups = await this.cmdHandler.tabManager.getTabGroups({})
-    const currentGroupId = await this.cmdHandler.tabManager.getCurrentGroupId()
-    const items = groups.map(
-      (g, i) =>
-        `<li class="truncate">${i + 1}. ${this.escapeHtml(g.title || `group ${g.id}`)}</li>`,
-    )
-    if (currentGroupId !== null) {
-      items.push(`<li>${groups.length + 1}. current group</li>`)
-    }
+    const items = entries
+      .map((e, i) => `<li class="truncate">${i + 1}. ${this.escapeHtml(e)}</li>`)
+      .join('')
     this.movePicker.innerHTML = `
       <div class="text-sm mt-2">
-        <div class="mb-1 text-gray-500">pick target group:</div>
-        <ol class="list-none pl-0">${items.join('')}</ol>
+        <div class="mb-1 text-gray-500">${this.escapeHtml(label)}</div>
+        <ol class="list-none pl-0">${items}</ol>
       </div>
     `
   }
 
-  public renderSearchPicker = async () => {
-    if (!this.movePicker) return
+  private renderGroupPicker = async (label: string, includeCurrent: boolean) => {
     const groups = await this.cmdHandler.tabManager.getTabGroups({})
-    const items = groups
-      .map(
-        (g, i) =>
-          `<li class="truncate">${i + 1}. ${this.escapeHtml(g.title || `group ${g.id}`)}</li>`,
-      )
-      .join('')
-    this.movePicker.innerHTML = `
-      <div class="text-sm mt-2">
-        <div class="mb-1 text-gray-500">pick group to switch to:</div>
-        <ol class="list-none pl-0">${items}</ol>
-      </div>
-    `
+    const entries = groups.map((g) => g.title || `group ${g.id}`)
+    if (includeCurrent) {
+      const currentGroupId = await this.cmdHandler.tabManager.getCurrentGroupId()
+      if (currentGroupId !== null) entries.push('current group')
+    }
+    this.renderListPicker(label, entries)
+  }
+
+  public renderNewTabPicker = () => this.renderGroupPicker('pick target group:', true)
+  public renderSearchPicker = () => this.renderGroupPicker('pick group to switch to:', false)
+  public renderAddPicker = () => this.renderGroupPicker('pick group to add current tab to:', false)
+  public renderTogglePicker = () => this.renderGroupPicker('pick group to toggle:', false)
+  public renderKillPicker = () => this.renderGroupPicker('pick group to kill:', false)
+  public renderSavePicker = () => this.renderGroupPicker('pick group to save:', false)
+
+  public renderRestorePicker = async () => {
+    const names = await this.cmdHandler.savedTabGroupManager.listSavedGroupNames()
+    this.renderListPicker('pick saved group to restore:', names)
   }
 
   public tagInputKeyDown = async (event: any) => {
@@ -143,14 +142,21 @@ export class TagUI {
         return
       }
 
-      if (cmdReport.cmd === Cmd.NEW_TAB && cmdReport.args.length === 0) {
-        await this.renderNewTabPicker()
-        return
-      }
-
-      if (cmdReport.cmd === Cmd.SEARCH && cmdReport.args.length === 0) {
-        await this.renderSearchPicker()
-        return
+      if (cmdReport.args.length === 0) {
+        const pickers: Partial<Record<string, () => Promise<void>>> = {
+          [Cmd.NEW_TAB]: this.renderNewTabPicker,
+          [Cmd.SEARCH]: this.renderSearchPicker,
+          [Cmd.ADD]: this.renderAddPicker,
+          [Cmd.TOGGLE]: this.renderTogglePicker,
+          [Cmd.KILL]: this.renderKillPicker,
+          [Cmd.SAVE]: this.renderSavePicker,
+          [Cmd.RESTORE]: this.renderRestorePicker,
+        }
+        const picker = pickers[cmdReport.cmd]
+        if (picker) {
+          await picker()
+          return
+        }
       }
 
       const { err, msg } = await this.cmdHandler.handleCmd({
