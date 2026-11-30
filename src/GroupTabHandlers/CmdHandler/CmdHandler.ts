@@ -132,14 +132,14 @@ export default class CmdHandler {
     }
 
     if (cmd === Cmd.SEARCH) {
-      const { found, tab_id, title } = await this.tabManager.givenTabNameSwitchToTab({
-        tabName: args[0],
+      const { found, tab_id, title } = await this.tabManager.givenGroupNameSwitchToGroup({
+        groupName: args[0],
       })
       return {
-        err: !found ? `Tab not found` : '',
+        err: !found ? `group not found` : '',
         msg: found
-          ? `Tab ${title} found and switched to. Tab_id: ${tab_id}`
-          : `Tab ${title} not found`,
+          ? `switched to group ${title} (tab_id: ${tab_id})`
+          : `group ${args[0]} not found`,
       }
     }
 

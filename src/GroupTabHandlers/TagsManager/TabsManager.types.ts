@@ -49,7 +49,7 @@ export interface IMoveTabGroup {
 }
 
 export interface ITabSearchInput {
-  tabName: string
+  groupName: string
 }
 export interface ITabSearchOutput {
   found: boolean

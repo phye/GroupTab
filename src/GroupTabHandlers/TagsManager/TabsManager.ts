@@ -218,29 +218,25 @@ export class TabsManager {
     return { err: '', msg: `deleted tab group ${tabGroupName}` }
   }
 
-  public givenTabNameSwitchToTab = async ({
-    tabName,
+  public givenGroupNameSwitchToGroup = async ({
+    groupName,
   }: ITabSearchInput): Promise<ITabSearchOutput> => {
-    const allTabs = await this.getTabs({})
-    console.log({
-      tabName,
-      allTabs,
-      allTabsTitle: allTabs.map((ele) => ele.title),
-      allUrls: allTabs.map((ele) => ele.url),
-    })
-    const tab = allTabs.find((tab) => {
-      return (
-        tab.title?.toLowerCase().includes(tabName.toLowerCase()) ||
-        tab.url?.toLowerCase().includes(tabName.toLowerCase())
-      )
-    })
-    if (tab) {
-      const currTab = await this.updateTab({ tab, settings: this.getActiveTabQuery })
-      console.log({ searchResult: currTab })
-      return { found: true, tab_id: tab.id || -1, title: currTab?.title || '' }
-    } else {
+    const needle = groupName.toLowerCase()
+    const groups = await this.getTabGroups({})
+    const group = groups.find((g) => (g.title || '').toLowerCase().includes(needle))
+    if (!group) {
       return { found: false, tab_id: -1, title: '' }
     }
+    const tabsInGroup = await this.getTabs({ groupId: group.id })
+    if (tabsInGroup.length === 0) {
+      return { found: false, tab_id: -1, title: group.title || '' }
+    }
+    const target = tabsInGroup.find((t) => t.active) || tabsInGroup[0]
+    await this.updateTab({ tab: target, settings: this.getActiveTabQuery })
+    if (target.windowId !== undefined) {
+      await chrome.windows.update(target.windowId, { focused: true })
+    }
+    return { found: true, tab_id: target.id || -1, title: group.title || '' }
   }
 
   public async getCurrentGroupId(): Promise<number | null> {
