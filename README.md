@@ -31,8 +31,8 @@ Once you have installed the GroupTabs extension, you can start using its feature
 - `remove` or `rm`: Remove the tab with the specified ID from its tab group.
 - `search` or `sr`: Switch to an existing tab group. Typing `sr` with no argument prompts a numbered list of all groups; type the number and press space/enter to confirm. Passing `<group-name>` directly skips the picker and switches to the first group whose title contains that substring (case-insensitive). The active tab in that group is focused and its window is brought to front.
 - `kill` or `k`: Close and remove the tab group with the given `<group-name>`. Typing `kill` with no argument prompts a numbered list of existing groups; pick by number.
-- `save` or `sv`: Save all open tabs in the given tab group with the specified `<group-name>`. Typing `save` with no argument prompts a numbered list of existing groups; pick by number.
-- `restore` or `rs`: Restore the previously saved tab group with the given `<group-name>`. Typing `restore` with no argument prompts a numbered list of saved group names; pick by number.
+- `save` or `sv`: Save all open tabs in the given tab group with the specified `<group-name>`.
+- `restore` or `rs`: Restore the previously saved tab group with the given `<group-name>`.
 - `collapse-all` or `c`: Collapse all tab groups.
 - `move` or `mv`: Move the current tab's group to another window. Typing `move` prompts a numbered list of your other windows (shown by the title of their active tab) plus a final "New window" entry. Type the number and press space/enter to confirm.
 - `new-tab` or `nt`: Open a new tab inside a tab group. Typing `nt` with no argument prompts a numbered list of existing groups, plus a final "current group" entry when the current tab is in a group; type the number and press space/enter to confirm. Passing `<group-name>` directly skips the picker and uses (or creates) that group.

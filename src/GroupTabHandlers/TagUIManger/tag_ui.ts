@@ -110,12 +110,6 @@ export class TagUI {
   public renderAddPicker = () => this.renderGroupPicker('pick group to add current tab to:', false)
   public renderTogglePicker = () => this.renderGroupPicker('pick group to toggle:', false)
   public renderKillPicker = () => this.renderGroupPicker('pick group to kill:', false)
-  public renderSavePicker = () => this.renderGroupPicker('pick group to save:', false)
-
-  public renderRestorePicker = async () => {
-    const names = await this.cmdHandler.savedTabGroupManager.listSavedGroupNames()
-    this.renderListPicker('pick saved group to restore:', names)
-  }
 
   public tagInputKeyDown = async (event: any) => {
     if (event.keyCode === 32 || event.keyCode === 13) {
@@ -149,8 +143,6 @@ export class TagUI {
           [Cmd.ADD]: this.renderAddPicker,
           [Cmd.TOGGLE]: this.renderTogglePicker,
           [Cmd.KILL]: this.renderKillPicker,
-          [Cmd.SAVE]: this.renderSavePicker,
-          [Cmd.RESTORE]: this.renderRestorePicker,
         }
         const picker = pickers[cmdReport.cmd]
         if (picker) {

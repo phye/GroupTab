@@ -121,18 +121,6 @@ export default class CmdHandler {
     }
     return { err: '', name: groups[choice - 1].title || '' }
   }
-
-  private resolveSavedGroupArg = async (
-    arg: string,
-  ): Promise<{ err: string; name: string }> => {
-    if (!/^\d+$/.test(arg)) return { err: '', name: arg }
-    const names = await this.savedTabGroupManager.listSavedGroupNames()
-    const choice = parseInt(arg, 10)
-    if (choice < 1 || choice > names.length) {
-      return { err: `invalid saved group number: ${arg}. pick 1..${names.length}`, name: '' }
-    }
-    return { err: '', name: names[choice - 1] }
-  }
   public handleCmd = async ({ cmd, args }: ICmdHandlerInput): Promise<ICmdHandlerOutput> => {
     const noArgsCmds: string[] = [Cmd.COLLAPSE_ALL, Cmd.REMOVE]
     if (!noArgsCmds.includes(cmd)) {
@@ -195,19 +183,15 @@ export default class CmdHandler {
     }
 
     if (cmd === Cmd.SAVE) {
-      const resolved = await this.resolveGroupArg(args[0])
-      if (resolved.err) return { err: resolved.err, msg: '' }
       const { err, msg } = await this.savedTabGroupManager.saveTabGroup({
-        tabGroupName: resolved.name,
+        tabGroupName: args[0],
       })
       return { err, msg }
     }
 
     if (cmd === Cmd.RESTORE) {
-      const resolved = await this.resolveSavedGroupArg(args[0])
-      if (resolved.err) return { err: resolved.err, msg: '' }
       const { err, msg } = await this.savedTabGroupManager.restoreTabGroup({
-        tabGroupName: resolved.name,
+        tabGroupName: args[0],
       })
       return { err, msg }
     }

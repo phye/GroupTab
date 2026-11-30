@@ -47,12 +47,6 @@ export class SavedTabGroupManager {
       chrome.storage.local.get(key, (items) => resolve(items))
     })
   }
-  public listSavedGroupNames = async (): Promise<string[]> => {
-    const all = await new Promise<Record<string, any>>((resolve) => {
-      chrome.storage.local.get(null, (items) => resolve(items))
-    })
-    return Object.keys(all).filter((k) => Array.isArray(all[k]))
-  }
   public restoreTabGroup = async ({
     tabGroupName,
   }: ISaveTabGroupInput): Promise<ISaveTabGroupOutput> => {
