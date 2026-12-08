@@ -207,6 +207,17 @@ export class TabsManager {
     return { err: '', msg: 'removed tab from group' }
   }
 
+  public async ungroupCurrentGroup(): Promise<ITabGroupRemoveOutput> {
+    const groupId = await this.getCurrentGroupId()
+    if (groupId === null) {
+      return { err: 'current tab is not in a group', msg: '' }
+    }
+    const tabs = await this.getTabs({ groupId })
+    const group = await chrome.tabGroups.get(groupId)
+    await this.ungroupTabs({ tabs })
+    return { err: '', msg: `ungrouped tab group ${group.title || groupId}` }
+  }
+
   public givenTabGroupDeleteTabGroup = async ({ tabGroupName }: ITabGroupInput) => {
     const tabGroup = await this.getTabGroups({ title: tabGroupName })
     if (!tabGroup || tabGroup.length === 0) {

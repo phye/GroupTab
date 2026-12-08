@@ -17,6 +17,7 @@ export enum Cmd {
   SAVE = 'save',
   RESTORE = 'restore',
   COLLAPSE_ALL = 'collapse-all',
+  UNGROUP = 'ungroup',
   MOVE_WINDOW = 'move-window',
   MOVE_TAB = 'move-tab',
   NEW_TAB = 'new-tab',
@@ -60,6 +61,10 @@ export default class CmdHandler {
     {
       name: Cmd.COLLAPSE_ALL,
       alias: ['collapse-all', 'c'],
+    },
+    {
+      name: Cmd.UNGROUP,
+      alias: ['ungroup', 'ug'],
     },
     {
       name: Cmd.MOVE_WINDOW,
@@ -127,7 +132,7 @@ export default class CmdHandler {
     return { err: '', name: groups[choice - 1].title || '' }
   }
   public handleCmd = async ({ cmd, args }: ICmdHandlerInput): Promise<ICmdHandlerOutput> => {
-    const noArgsCmds: string[] = [Cmd.COLLAPSE_ALL, Cmd.REMOVE]
+    const noArgsCmds: string[] = [Cmd.COLLAPSE_ALL, Cmd.REMOVE, Cmd.UNGROUP]
     if (!noArgsCmds.includes(cmd)) {
       const check = this.checkMinArgsErr({ args, minArgs: 1 })
       if (check.err !== '') return check
@@ -150,6 +155,11 @@ export default class CmdHandler {
     if (cmd === Cmd.REMOVE) {
       await this.tabManager.removeTabFromGroup()
       return { err: '', msg: `removed tab from group` }
+    }
+
+    if (cmd === Cmd.UNGROUP) {
+      const { err, msg } = await this.tabManager.ungroupCurrentGroup()
+      return { err, msg }
     }
 
     if (cmd === Cmd.SEARCH) {

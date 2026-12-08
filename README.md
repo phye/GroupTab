@@ -34,6 +34,7 @@ Once you have installed the GroupTabs extension, you can start using its feature
 - `save` or `sv`: Save all open tabs in the given tab group with the specified `<group-name>`.
 - `restore` or `rs`: Restore the previously saved tab group with the given `<group-name>`.
 - `collapse-all` or `c`: Collapse all tab groups.
+- `ungroup` or `ug`: Ungroup all tabs of the current tab's group, leaving the tabs open and ungrouped.
 - `move-window` or `mvw`: Move the current tab's group to another window. Typing `mvw` prompts a numbered list of your other windows (shown by the title of their active tab) plus a final "New window" entry. Type the number and press space/enter to confirm.
 - `move-tab` or `mvt`: Move the current tab's group next to another group in the same window. Typing `mvt` prompts a numbered list of other groups in the current window; type the number and press space/enter to confirm. The source group lands immediately after the target group's last tab.
 - `new-tab` or `nt`: Open a new tab inside a tab group. Typing `nt` with no argument prompts a numbered list of existing groups, plus a final "current group" entry when the current tab is in a group; type the number and press space/enter to confirm. Passing `<group-name>` directly skips the picker and uses (or creates) that group.
