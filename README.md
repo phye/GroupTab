@@ -10,7 +10,12 @@ GroupTabs is a powerful Chrome extension that allows you to organize your open t
 - Add tabs to existing groups ➕
 - Remove tabs from groups ❌
 - Rename groups 📝
-- Change the color of groups 🎨
+- Ungroup a whole group at once 🔓
+- Search / switch between groups 🔎
+- Move a group to another window or next to another group ↔️
+- Open new tabs inside a group, with an interactive picker 🪟
+- Save and restore group snapshots 💾
+- Collapse / toggle group visibility 👁️
 
 ## Installation 💻
 
@@ -24,42 +29,57 @@ To install GroupTabs, follow these steps:
 
 ## Usage 🔧
 
-Once you have installed the GroupTabs extension, you can start using its features to manage your tab groups. GroupTabs provides several commands that you can execute to perform various actions. Here's a list of available commands and their usage:
+Once you have installed the GroupTabs extension, open the popup, type a command followed by its arguments, and press Space or Enter to run it.
 
-- `add` or `a`: Add the current tab to a new or existing tab group specified by `<group-name>`. Typing `add` with no argument prompts a numbered list of existing groups; pick by number.
-- `toggle` or `t`: Toggle the visibility of the tab group specified by `<group-name>`. Typing `toggle` with no argument prompts a numbered list of existing groups; pick by number.
-- `remove` or `rm`: Remove the tab with the specified ID from its tab group.
-- `search` or `sr`: Switch to an existing tab group. Typing `sr` with no argument prompts a numbered list of all groups; type the number and press space/enter to confirm. Passing `<group-name>` directly skips the picker and switches to the first group whose title contains that substring (case-insensitive). The active tab in that group is focused and its window is brought to front.
-- `kill` or `k`: Close and remove the tab group with the given `<group-name>`. Typing `kill` with no argument prompts a numbered list of existing groups; pick by number.
-- `save` or `sv`: Save all open tabs in the given tab group with the specified `<group-name>`.
-- `restore` or `rs`: Restore the previously saved tab group with the given `<group-name>`.
-- `collapse-all` or `c`: Collapse all tab groups.
-- `ungroup` or `ug`: Ungroup all tabs of the current tab's group, leaving the tabs open and ungrouped.
-- `move-window` or `mvw`: Move the current tab's group to another window. Typing `mvw` prompts a numbered list of your other windows (shown by the title of their active tab) plus a final "New window" entry. Type the number and press space/enter to confirm.
-- `move-tab` or `mvt`: Move the current tab's group next to another group in the same window. Typing `mvt` prompts a numbered list of other groups in the current window; type the number and press space/enter to confirm. The source group lands immediately after the target group's last tab.
-- `new-tab` or `nt`: Open a new tab inside a tab group. Typing `nt` with no argument prompts a numbered list of existing groups, plus a final "current group" entry when the current tab is in a group; type the number and press space/enter to confirm. Passing `<group-name>` directly skips the picker and uses (or creates) that group.
+Many commands accept a group name. When a command that takes a group name is run **with no argument**, it shows a numbered picker instead:
 
-Please note that all commands require at least one argument except for the `remove` and `collapse-all` commands.
+- For live groups (`add`, `toggle`, `kill`, `search`, `new-tab`, `move-tab`), the picker lists your existing tab groups. `new-tab` adds a final "current group" entry when the active tab is in a group.
+- `move-window` lists your other windows plus a "New window" entry.
 
-To execute a command, follow these steps:
+Press the number, then Space or Enter to confirm. You can also skip the picker by typing the name (or number) directly.
 
-- Click on the GroupTabs toolbar icon in the Chrome browser.
-- In the popup window, enter the desired command and the required arguments.
-- Press Enter or click the "Execute" button to perform the command.
+Commands are grouped by what they do below.
+
+### Create & modify groups
+
+- `add` / `a` — Add the current tab to a new or existing group `<group-name>` (creates the group if it does not exist). No argument → picker.
+- `remove` / `rm` — Remove the current tab from its group (the tab stays open).
+- `ungroup` / `ug` — Ungroup every tab of the current tab's group, leaving the tabs open.
+- `rename` / `rn` — Rename the current tab's group to `<new-name>`. Errors if the current tab is not in a group.
+- `new-tab` / `nt` — Open a new tab inside a group. No argument → picker (existing groups + "current group"). With `<group-name>` → use (or create) that group.
+- `kill` / `k` — Close every tab in the group `<group-name>` and remove the group. No argument → picker.
+
+### Search & navigate
+
+- `search` / `sr` — Switch to a group. No argument → picker of all groups. With `<group-name>` → first group whose title contains that substring (case-insensitive). The group's active tab is focused and its window is brought to front.
+
+### Move & merge groups
+
+- `move-tab` / `mvt` — Move the current group next to another group in the same window. No argument → picker of the other groups in the current window. The source group is placed immediately after the target group's last tab.
+- `move-window` / `mvw` — Move the current group to another window. No argument → picker of your other windows plus "New window".
+
+### Snapshots
+
+- `save` / `sv` — Save the tabs of the group `<group-name>` to local storage under that name.
+- `restore` / `rs` / `rt` — Restore a previously saved group under `<group-name>`.
+
+### Display
+
+- `toggle` / `t` — Toggle collapse of the group `<group-name>`. No argument → picker.
+- `collapse-all` / `c` — Collapse every tab group.
+
+> `remove`, `ungroup`, and `collapse-all` take no argument. Every other command takes a group name (or a number from the picker).
 
 ## Examples 💡
 
-Here are some examples to demonstrate the usage of the GroupTabs commands:
-
-- Add a tab to a tab group: Enter `add <group-name>` or `a <group-name>` in the command input field. This will add the current tab to the specified tab group.
-
-- Toggle the visibility of a tab group: Enter `toggle <group-name>` or `t <group-name>` in the command input field. This will toggle the visibility of the specified tab group.
-
-- Remove a tab from its tab group: Enter `remove <tab-id>` or `rm <tab-id>` in the command input field. This will remove the tab with the specified ID from its tab group.
-
-- Search for a tab group based on its name: Enter `search <group-name>` or `sr <group-name>` in the command input field. This will search for a tab group with the given name and display it if found.
-
-- Close and remove a tab group: Enter `kill <group-name>` or `k <group-name>` in the command input field. This will close and remove the tab group with the specified name.
+- Add the current tab to a group: `add work` (or `a work`).
+- Add the current tab, picking from the list: `add` → press the number of the group.
+- Rename the current group: `rename reading`.
+- Ungroup the current group: `ug`.
+- Jump to a group across windows: `sr reading` — or `sr` and pick from the list.
+- Open a tab in the current group: `nt`, then pick "current group".
+- Move the current group after another group in this window: `mvt`, then pick the target.
+- Move the current group to another window: `mvw`, then pick the window.
 
 ## License 📜
 

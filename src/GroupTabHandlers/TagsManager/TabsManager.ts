@@ -218,6 +218,24 @@ export class TabsManager {
     return { err: '', msg: `ungrouped tab group ${group.title || groupId}` }
   }
 
+  public async renameCurrentGroup({
+    newTitle,
+  }: {
+    newTitle: string
+  }): Promise<{ err: string; msg: string }> {
+    const groupId = await this.getCurrentGroupId()
+    if (groupId === null) {
+      return { err: 'current tab is not in a group', msg: '' }
+    }
+    const group = await new Promise<chrome.tabGroups.TabGroup | undefined>((resolve) => {
+      chrome.tabGroups.update(groupId, { title: newTitle }, (g) => resolve(g))
+    })
+    if (!group) {
+      return { err: 'failed to rename tab group', msg: '' }
+    }
+    return { err: '', msg: `renamed tab group to ${group.title || newTitle}` }
+  }
+
   public givenTabGroupDeleteTabGroup = async ({ tabGroupName }: ITabGroupInput) => {
     const tabGroup = await this.getTabGroups({ title: tabGroupName })
     if (!tabGroup || tabGroup.length === 0) {

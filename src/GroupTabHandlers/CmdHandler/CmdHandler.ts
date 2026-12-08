@@ -18,6 +18,7 @@ export enum Cmd {
   RESTORE = 'restore',
   COLLAPSE_ALL = 'collapse-all',
   UNGROUP = 'ungroup',
+  RENAME = 'rename',
   MOVE_WINDOW = 'move-window',
   MOVE_TAB = 'move-tab',
   NEW_TAB = 'new-tab',
@@ -65,6 +66,10 @@ export default class CmdHandler {
     {
       name: Cmd.UNGROUP,
       alias: ['ungroup', 'ug'],
+    },
+    {
+      name: Cmd.RENAME,
+      alias: ['rename', 'rn'],
     },
     {
       name: Cmd.MOVE_WINDOW,
@@ -159,6 +164,11 @@ export default class CmdHandler {
 
     if (cmd === Cmd.UNGROUP) {
       const { err, msg } = await this.tabManager.ungroupCurrentGroup()
+      return { err, msg }
+    }
+
+    if (cmd === Cmd.RENAME) {
+      const { err, msg } = await this.tabManager.renameCurrentGroup({ newTitle: args[0] })
       return { err, msg }
     }
 
