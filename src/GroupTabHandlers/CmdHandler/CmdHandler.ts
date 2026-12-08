@@ -9,7 +9,7 @@ import {
 } from './CmdHandler.types'
 
 export enum Cmd {
-  ADD = 'add',
+  GROUP = 'group',
   TOGGLE = 'toggle',
   SEARCH = 'search',
   KILL = 'kill',
@@ -32,8 +32,8 @@ export interface ICmd {
 export default class CmdHandler {
   public cmds: ICmd[] = [
     {
-      name: Cmd.ADD,
-      alias: ['add', 'a'],
+      name: Cmd.GROUP,
+      alias: ['group', 'g'],
     },
     {
       name: Cmd.TOGGLE,
@@ -142,7 +142,7 @@ export default class CmdHandler {
       const check = this.checkMinArgsErr({ args, minArgs: 1 })
       if (check.err !== '') return check
     }
-    if (cmd === Cmd.ADD) {
+    if (cmd === Cmd.GROUP) {
       const resolved = await this.resolveGroupArg(args[0])
       if (resolved.err) return { err: resolved.err, msg: '' }
       const { id, title } = await this.tabManager.addToGroup({ tabGroupName: resolved.name })

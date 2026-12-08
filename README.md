@@ -33,7 +33,7 @@ Once you have installed the GroupTabs extension, open the popup, type a command 
 
 Many commands accept a group name. When a command that takes a group name is run **with no argument**, it shows a numbered picker instead:
 
-- For live groups (`add`, `toggle`, `kill`, `search`, `new-tab`, `move-tab`), the picker lists your existing tab groups. `new-tab` adds a final "current group" entry when the active tab is in a group.
+- For live groups (`group`, `toggle`, `kill`, `search`, `new-tab`, `move-tab`), the picker lists your existing tab groups. `new-tab` adds a final "current group" entry when the active tab is in a group.
 - `move-window` lists your other windows plus a "New window" entry.
 
 Press the number, then Space or Enter to confirm. You can also skip the picker by typing the name (or number) directly.
@@ -42,7 +42,7 @@ Commands are grouped by what they do below.
 
 ### Create & modify groups
 
-- `add` / `a` — Add the current tab to a new or existing group `<group-name>` (creates the group if it does not exist). No argument → picker.
+- `group` / `g` — Add the current tab to a new or existing group `<group-name>` (creates the group if it does not exist). No argument → picker.
 - `ungroup` / `ug` — Remove the current tab from its group (the tab stays open).
 - `ungroup-all` / `uga` — Ungroup every tab of the current tab's group, leaving the tabs open. Errors if the current tab is not in a group.
 - `rename` / `rn` — Rename the current tab's group to `<new-name>`. Errors if the current tab is not in a group.
@@ -72,8 +72,8 @@ Commands are grouped by what they do below.
 
 ## Examples 💡
 
-- Add the current tab to a group: `add work` (or `a work`).
-- Add the current tab, picking from the list: `add` → press the number of the group.
+- Add the current tab to a group: `group work` (or `g work`).
+- Add the current tab, picking from the list: `group` → press the number of the group.
 - Rename the current group: `rename reading`.
 - Ungroup the current tab from its group: `ug`.
 - Ungroup the entire current group: `uga`.

@@ -129,7 +129,8 @@ export class TagUI {
 
   public renderNewTabPicker = () => this.renderGroupPicker('pick target group:', true)
   public renderSearchPicker = () => this.renderGroupPicker('pick group to switch to:', false)
-  public renderAddPicker = () => this.renderGroupPicker('pick group to add current tab to:', false)
+  public renderGroupAddPicker = () =>
+    this.renderGroupPicker('pick group to add current tab to:', false)
   public renderTogglePicker = () => this.renderGroupPicker('pick group to toggle:', false)
   public renderKillPicker = () => this.renderGroupPicker('pick group to kill:', false)
 
@@ -157,7 +158,7 @@ export class TagUI {
         const pickers: Partial<Record<string, () => Promise<void>>> = {
           [Cmd.NEW_TAB]: this.renderNewTabPicker,
           [Cmd.SEARCH]: this.renderSearchPicker,
-          [Cmd.ADD]: this.renderAddPicker,
+          [Cmd.GROUP]: this.renderGroupAddPicker,
           [Cmd.TOGGLE]: this.renderTogglePicker,
           [Cmd.KILL]: this.renderKillPicker,
           [Cmd.MOVE_WINDOW]: this.renderMoveWindowPicker,
