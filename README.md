@@ -43,8 +43,8 @@ Commands are grouped by what they do below.
 ### Create & modify groups
 
 - `add` / `a` — Add the current tab to a new or existing group `<group-name>` (creates the group if it does not exist). No argument → picker.
-- `remove` / `rm` — Remove the current tab from its group (the tab stays open).
-- `ungroup` / `ug` — Ungroup every tab of the current tab's group, leaving the tabs open.
+- `ungroup` / `ug` — Remove the current tab from its group (the tab stays open).
+- `ungroup-all` / `uga` — Ungroup every tab of the current tab's group, leaving the tabs open. Errors if the current tab is not in a group.
 - `rename` / `rn` — Rename the current tab's group to `<new-name>`. Errors if the current tab is not in a group.
 - `new-tab` / `nt` — Open a new tab inside a group. No argument → picker (existing groups + "current group"). With `<group-name>` → use (or create) that group.
 - `kill` / `k` — Close every tab in the group `<group-name>` and remove the group. No argument → picker.
@@ -68,14 +68,15 @@ Commands are grouped by what they do below.
 - `toggle` / `t` — Toggle collapse of the group `<group-name>`. No argument → picker.
 - `collapse-all` / `c` — Collapse every tab group.
 
-> `remove`, `ungroup`, and `collapse-all` take no argument. Every other command takes a group name (or a number from the picker).
+> `ungroup`, `ungroup-all`, and `collapse-all` take no argument. Every other command takes a group name (or a number from the picker).
 
 ## Examples 💡
 
 - Add the current tab to a group: `add work` (or `a work`).
 - Add the current tab, picking from the list: `add` → press the number of the group.
 - Rename the current group: `rename reading`.
-- Ungroup the current group: `ug`.
+- Ungroup the current tab from its group: `ug`.
+- Ungroup the entire current group: `uga`.
 - Jump to a group across windows: `sr reading` — or `sr` and pick from the list.
 - Open a tab in the current group: `nt`, then pick "current group".
 - Move the current group after another group in this window: `mvt`, then pick the target.

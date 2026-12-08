@@ -201,10 +201,10 @@ export class TabsManager {
       await this.collapseGroup({ groupId: tabGroup.id, collapsed: false })
     })
   }
-  public async removeTabFromGroup(): Promise<ITabGroupRemoveOutput> {
+  public async ungroupCurrentTab(): Promise<ITabGroupRemoveOutput> {
     const tabs = await this.getTabs(this.getCurrentTabQuery)
     await this.ungroupTabs({ tabs })
-    return { err: '', msg: 'removed tab from group' }
+    return { err: '', msg: 'ungrouped current tab' }
   }
 
   public async ungroupCurrentGroup(): Promise<ITabGroupRemoveOutput> {

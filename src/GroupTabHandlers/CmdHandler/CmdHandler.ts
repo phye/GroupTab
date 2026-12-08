@@ -11,13 +11,13 @@ import {
 export enum Cmd {
   ADD = 'add',
   TOGGLE = 'toggle',
-  REMOVE = 'remove',
   SEARCH = 'search',
   KILL = 'kill',
   SAVE = 'save',
   RESTORE = 'restore',
   COLLAPSE_ALL = 'collapse-all',
   UNGROUP = 'ungroup',
+  UNGROUP_ALL = 'ungroup-all',
   RENAME = 'rename',
   MOVE_WINDOW = 'move-window',
   MOVE_TAB = 'move-tab',
@@ -38,10 +38,6 @@ export default class CmdHandler {
     {
       name: Cmd.TOGGLE,
       alias: ['toggle', 't'],
-    },
-    {
-      name: Cmd.REMOVE,
-      alias: ['remove', 'rm'],
     },
     {
       name: Cmd.SEARCH,
@@ -66,6 +62,10 @@ export default class CmdHandler {
     {
       name: Cmd.UNGROUP,
       alias: ['ungroup', 'ug'],
+    },
+    {
+      name: Cmd.UNGROUP_ALL,
+      alias: ['ungroup-all', 'uga'],
     },
     {
       name: Cmd.RENAME,
@@ -137,7 +137,7 @@ export default class CmdHandler {
     return { err: '', name: groups[choice - 1].title || '' }
   }
   public handleCmd = async ({ cmd, args }: ICmdHandlerInput): Promise<ICmdHandlerOutput> => {
-    const noArgsCmds: string[] = [Cmd.COLLAPSE_ALL, Cmd.REMOVE, Cmd.UNGROUP]
+    const noArgsCmds: string[] = [Cmd.COLLAPSE_ALL, Cmd.UNGROUP, Cmd.UNGROUP_ALL]
     if (!noArgsCmds.includes(cmd)) {
       const check = this.checkMinArgsErr({ args, minArgs: 1 })
       if (check.err !== '') return check
@@ -157,12 +157,12 @@ export default class CmdHandler {
       return { err, msg: `toggled group ${groupId} to collapsed state: ${collapsed}` }
     }
 
-    if (cmd === Cmd.REMOVE) {
-      await this.tabManager.removeTabFromGroup()
-      return { err: '', msg: `removed tab from group` }
+    if (cmd === Cmd.UNGROUP) {
+      const { err, msg } = await this.tabManager.ungroupCurrentTab()
+      return { err, msg }
     }
 
-    if (cmd === Cmd.UNGROUP) {
+    if (cmd === Cmd.UNGROUP_ALL) {
       const { err, msg } = await this.tabManager.ungroupCurrentGroup()
       return { err, msg }
     }
