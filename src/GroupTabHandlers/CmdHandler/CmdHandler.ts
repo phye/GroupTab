@@ -15,13 +15,12 @@ export enum Cmd {
   KILL = 'kill',
   SAVE = 'save',
   RESTORE = 'restore',
-  COLLAPSE_ALL = 'collapse-all',
+  TOGGLE_ALL = 'toggle-all',
   UNGROUP = 'ungroup',
   UNGROUP_ALL = 'ungroup-all',
   RENAME = 'rename',
   MOVE_WINDOW = 'move-window',
   MOVE_TAB = 'move-tab',
-  NEW_TAB = 'new-tab',
 }
 
 export interface ICmd {
@@ -56,8 +55,8 @@ export default class CmdHandler {
       alias: ['restore', 'rs', 'rt'],
     },
     {
-      name: Cmd.COLLAPSE_ALL,
-      alias: ['collapse-all', 'c'],
+      name: Cmd.TOGGLE_ALL,
+      alias: ['toggle-all', 'ta'],
     },
     {
       name: Cmd.UNGROUP,
@@ -78,10 +77,6 @@ export default class CmdHandler {
     {
       name: Cmd.MOVE_TAB,
       alias: ['move-tab', 'mvt'],
-    },
-    {
-      name: Cmd.NEW_TAB,
-      alias: ['new-tab', 'nt'],
     },
   ]
   public tabManager = new TabsManager()
@@ -137,7 +132,7 @@ export default class CmdHandler {
     return { err: '', name: groups[choice - 1].title || '' }
   }
   public handleCmd = async ({ cmd, args }: ICmdHandlerInput): Promise<ICmdHandlerOutput> => {
-    const noArgsCmds: string[] = [Cmd.COLLAPSE_ALL, Cmd.UNGROUP, Cmd.UNGROUP_ALL]
+    const noArgsCmds: string[] = [Cmd.TOGGLE_ALL, Cmd.UNGROUP, Cmd.UNGROUP_ALL]
     if (!noArgsCmds.includes(cmd)) {
       const check = this.checkMinArgsErr({ args, minArgs: 1 })
       if (check.err !== '') return check
@@ -223,9 +218,9 @@ export default class CmdHandler {
       return { err, msg }
     }
 
-    if (cmd === Cmd.COLLAPSE_ALL) {
-      await this.tabManager.collapseAllTabGroups()
-      return { err: '', msg: 'collapsed all tab groups' }
+    if (cmd === Cmd.TOGGLE_ALL) {
+      const collapsed = await this.tabManager.toggleAllTabGroups()
+      return { err: '', msg: `toggled all tab groups to ${collapsed ? 'collapsed' : 'expanded'}` }
     }
 
     if (cmd === Cmd.MOVE_WINDOW) {
@@ -274,37 +269,6 @@ export default class CmdHandler {
         targetGroupId: target.groupId,
       })
       return { err: '', msg: `moved group next to: ${target.title}` }
-    }
-
-    if (cmd === Cmd.NEW_TAB) {
-      const arg = args[0]
-      if (/^\d+$/.test(arg)) {
-        const groups = await this.tabManager.getTabGroups({})
-        const currentGroupId = await this.tabManager.getCurrentGroupId()
-        const hasCurrent = currentGroupId !== null
-        const maxChoice = groups.length + (hasCurrent ? 1 : 0)
-        const choice = parseInt(arg, 10)
-        if (choice < 1 || choice > maxChoice) {
-          return { err: `invalid group number: ${arg}. pick 1..${maxChoice}`, msg: '' }
-        }
-        const groupId =
-          hasCurrent && choice === groups.length + 1
-            ? (currentGroupId as number)
-            : groups[choice - 1].id
-        try {
-          await this.tabManager.createTabInGroup({ groupId })
-          const group = await chrome.tabGroups.get(groupId)
-          return { err: '', msg: `opened new tab in group ${group.title || ''} (${groupId})` }
-        } catch (e) {
-          return { err: `${(e as Error).message}`, msg: '' }
-        }
-      }
-      try {
-        const { id, title } = await this.tabManager.newTabInGroup({ tabGroupName: arg })
-        return { err: '', msg: `opened new tab in group ${title} (${id})` }
-      } catch (e) {
-        return { err: `${(e as Error).message}`, msg: '' }
-      }
     }
 
     return { err: `No Handler for Cmd ${cmd} found`, msg: '' }

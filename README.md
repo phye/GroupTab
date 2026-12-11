@@ -6,16 +6,15 @@ GroupTabs is a powerful Chrome extension that allows you to organize your open t
 
 ## Features 🚀
 
-- Create new tab groups 🆕
-- Add tabs to existing groups ➕
-- Remove tabs from groups ❌
-- Rename groups 📝
+- Create a group from the current tab, or from several highlighted tabs at once 🆕
+- Add a tab to an existing group ➕
+- Pull a single tab out of its group ❌
 - Ungroup a whole group at once 🔓
+- Rename groups 📝
 - Search / switch between groups 🔎
 - Move a group to another window or next to another group ↔️
-- Open new tabs inside a group, with an interactive picker 🪟
 - Save and restore group snapshots 💾
-- Collapse / toggle group visibility 👁️
+- Collapse groups individually or all at once 👁️
 
 ## Installation 💻
 
@@ -33,20 +32,26 @@ Once you have installed the GroupTabs extension, open the popup, type a command 
 
 Many commands accept a group name. When a command that takes a group name is run **with no argument**, it shows a numbered picker instead:
 
-- For live groups (`group`, `toggle`, `kill`, `search`, `new-tab`, `move-tab`), the picker lists your existing tab groups. `new-tab` adds a final "current group" entry when the active tab is in a group.
+- For live groups (`group`, `toggle`, `kill`, `search`, `move-tab`), the picker lists your existing tab groups.
 - `move-window` lists your other windows plus a "New window" entry.
 
 Press the number, then Space or Enter to confirm. You can also skip the picker by typing the name (or number) directly.
+
+A few behaviors worth knowing:
+
+- `group` works on the **highlighted** tabs. Select multiple tabs in the tab strip (Cmd/Ctrl-click for individual tabs, Shift-click for a range) before opening the popup; all of them are grouped. A single selection groups just that tab. The group does not jump to the front—it stays where the tabs already are.
+- `search` matches group titles as a case-insensitive substring, not as an exact name.
+- `save` / `restore` use the literal group name as the storage key, so the name you pass to `restore` must match the one you `save`d under.
+- The highlighted tabs must all be in the same window (Chrome's multi-select is per-window). The target group is looked up by title across all windows, so grouping into a group that lives in another window is allowed.
 
 Commands are grouped by what they do below.
 
 ### Create & modify groups
 
-- `group` / `g` — Add the highlighted tab(s) to a new or existing group `<group-name>` (creates the group if it does not exist). If you have several tabs selected (Cmd/Ctrl-click or Shift-click), all of them are grouped together; with a single tab, just the current tab. No argument → picker.
+- `group` / `g` — Add the highlighted tab(s) to a new or existing group `<group-name>` (creates the group if it does not exist). With several tabs selected (Cmd/Ctrl-click or Shift-click) all of them are grouped together; otherwise just the current tab. The group keeps its current position. No argument → picker.
 - `ungroup` / `ug` — Remove the current tab from its group (the tab stays open).
 - `ungroup-all` / `uga` — Ungroup every tab of the current tab's group, leaving the tabs open. Errors if the current tab is not in a group.
 - `rename` / `rn` — Rename the current tab's group to `<new-name>`. Errors if the current tab is not in a group.
-- `new-tab` / `nt` — Open a new tab inside a group. No argument → picker (existing groups + "current group"). With `<group-name>` → use (or create) that group.
 - `kill` / `k` — Close every tab in the group `<group-name>` and remove the group. No argument → picker.
 
 ### Search & navigate
@@ -66,19 +71,19 @@ Commands are grouped by what they do below.
 ### Display
 
 - `toggle` / `t` — Toggle collapse of the group `<group-name>`. No argument → picker.
-- `collapse-all` / `c` — Collapse every tab group.
+- `toggle-all` / `ta` — Toggle every tab group at once: if any group is expanded, collapse all of them; if all are collapsed, expand all of them.
 
-> `ungroup`, `ungroup-all`, and `collapse-all` take no argument. Every other command takes a group name (or a number from the picker).
+> `ungroup`, `ungroup-all`, and `toggle-all` take no argument. Every other command takes a group name (or a number from the picker).
 
 ## Examples 💡
 
 - Add the current tab to a group: `group work` (or `g work`).
+- Group several tabs at once: Cmd/Ctrl-click (or Shift-click) the tabs, then run `g work`.
 - Add the current tab, picking from the list: `group` → press the number of the group.
 - Rename the current group: `rename reading`.
 - Ungroup the current tab from its group: `ug`.
 - Ungroup the entire current group: `uga`.
 - Jump to a group across windows: `sr reading` — or `sr` and pick from the list.
-- Open a tab in the current group: `nt`, then pick "current group".
 - Move the current group after another group in this window: `mvt`, then pick the target.
 - Move the current group to another window: `mvw`, then pick the window.
 

@@ -1,12 +1,10 @@
 import {
   IAddToGroupInput,
-  ICreateTabInGroupInput,
   IDeleteTas,
   IGroupCollapseInput,
   IGroupCollapseOutput,
   IMoveTabGroup,
   IMoveTabToGroupInput,
-  INewTabInGroupInput,
   IRestoreTabGroupInput,
   ITabGroup,
   ITabGroupCollapse,
@@ -94,35 +92,6 @@ export class TabsManager {
     })
   }
 
-  public async createTabInGroup({ groupId }: ICreateTabInGroupInput): Promise<chrome.tabs.Tab> {
-    const group = await chrome.tabGroups.get(groupId)
-    const newTab = await chrome.tabs.create({ active: true, windowId: group.windowId })
-    if (newTab.id === undefined) throw new Error('failed to create tab')
-    await chrome.tabs.group({ groupId, tabIds: [newTab.id] })
-    return newTab
-  }
-
-  public async newTabInGroup({ tabGroupName }: INewTabInGroupInput): Promise<ITabGroup> {
-    if (tabGroupName) {
-      const found = await this.getTabGroups({ title: tabGroupName })
-      if (found.length > 0) {
-        const group = await this.createTabInGroup({ groupId: found[0].id })
-        const current = await chrome.tabGroups.get(found[0].id)
-        return { id: current.id, title: current.title || '' }
-      }
-      const newTab = await chrome.tabs.create({ active: true })
-      if (newTab.id === undefined) throw new Error('failed to create tab')
-      const groupId = await this.newGroup([newTab])
-      await this.updateTabGroup({ groupId, tabGroupName })
-      return { id: groupId, title: tabGroupName }
-    }
-    const groupId = await this.getCurrentGroupId()
-    if (groupId === null) throw new Error('current tab is not in a group')
-    const tab = await this.createTabInGroup({ groupId })
-    const group = await chrome.tabGroups.get(groupId)
-    return { id: groupId, title: group.title || '' }
-  }
-
   public async updateTab({ tab, settings }: IUpdateTab): Promise<chrome.tabs.Tab | null> {
     return new Promise((resolve) => {
       chrome.tabs.update(tab.id || 0, settings, (tab) => resolve(tab || null))
@@ -204,11 +173,14 @@ export class TabsManager {
       chrome.tabs.remove(this.getTabIds(tabs), () => resolve())
     })
   }
-  public collapseAllTabGroups = async () => {
+  public toggleAllTabGroups = async (): Promise<boolean> => {
     const tabGroups = await this.getTabGroups({})
-    tabGroups.forEach(async (tabGroup) => {
-      await this.collapseGroup({ groupId: tabGroup.id, collapsed: false })
-    })
+    if (tabGroups.length === 0) return false
+    const targetCollapsed = tabGroups.some((g) => !g.collapsed)
+    await Promise.all(
+      tabGroups.map((g) => this.collapseGroup({ groupId: g.id, collapsed: !targetCollapsed })),
+    )
+    return targetCollapsed
   }
   public async ungroupCurrentTab(): Promise<ITabGroupRemoveOutput> {
     const tabs = await this.getTabs(this.getCurrentTabQuery)
