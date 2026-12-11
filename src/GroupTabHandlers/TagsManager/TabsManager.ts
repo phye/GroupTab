@@ -141,8 +141,14 @@ export class TabsManager {
   }
 
   public async moveTabGroup({ index, groupId }: IMoveTabGroup) {
-    return new Promise((resolve) => {
-      chrome.tabGroups.move(groupId, { index }, (group) => resolve(group))
+    return new Promise<chrome.tabGroups.TabGroup | undefined>((resolve, reject) => {
+      chrome.tabGroups.move(groupId, { index }, (group) => {
+        if (chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message))
+          return
+        }
+        resolve(group)
+      })
     })
   }
 
@@ -153,13 +159,11 @@ export class TabsManager {
       //tab group does not exist
       const groupId = await this.newGroup(tabs)
       const group = await this.updateTabGroup({ groupId, tabGroupName })
-      await this.moveTabGroup({ index: 0, groupId })
       return { id: group.id, title: group.title || '' }
     } else {
       //tab group exists
       const groupId = tabGroups[0].id
       await this.moveTabsToGroup({ groupId, tabs })
-      await this.moveTabGroup({ index: 0, groupId })
       return { id: groupId, title: tabGroupName }
     }
   }
