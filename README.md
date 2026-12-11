@@ -42,7 +42,7 @@ Commands are grouped by what they do below.
 
 ### Create & modify groups
 
-- `group` / `g` — Add the current tab to a new or existing group `<group-name>` (creates the group if it does not exist). No argument → picker.
+- `group` / `g` — Add the highlighted tab(s) to a new or existing group `<group-name>` (creates the group if it does not exist). If you have several tabs selected (Cmd/Ctrl-click or Shift-click), all of them are grouped together; with a single tab, just the current tab. No argument → picker.
 - `ungroup` / `ug` — Remove the current tab from its group (the tab stays open).
 - `ungroup-all` / `uga` — Ungroup every tab of the current tab's group, leaving the tabs open. Errors if the current tab is not in a group.
 - `rename` / `rn` — Rename the current tab's group to `<new-name>`. Errors if the current tab is not in a group.

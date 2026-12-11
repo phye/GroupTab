@@ -130,7 +130,7 @@ export class TagUI {
   public renderNewTabPicker = () => this.renderGroupPicker('pick target group:', true)
   public renderSearchPicker = () => this.renderGroupPicker('pick group to switch to:', false)
   public renderGroupAddPicker = () =>
-    this.renderGroupPicker('pick group to add current tab to:', false)
+    this.renderGroupPicker('pick group to add highlighted tab(s) to:', false)
   public renderTogglePicker = () => this.renderGroupPicker('pick group to toggle:', false)
   public renderKillPicker = () => this.renderGroupPicker('pick group to kill:', false)
 

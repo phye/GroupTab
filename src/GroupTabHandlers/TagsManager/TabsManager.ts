@@ -21,6 +21,7 @@ import {
 } from './TabsManager.types'
 export class TabsManager {
   getCurrentTabQuery = { active: true, currentWindow: true }
+  getHighlightedTabsQuery = { highlighted: true, currentWindow: true }
   getActiveTabQuery = { active: true }
   public async checkTabGroupExists({ tabGroupName }: IAddToGroupInput): Promise<boolean> {
     const groups: any = await new Promise((resolve) => {
@@ -152,19 +153,23 @@ export class TabsManager {
     })
   }
 
-  public async addToGroup({ tabGroupName }: IAddToGroupInput): Promise<ITabGroup> {
+  public async addToGroup({ tabGroupName }: IAddToGroupInput): Promise<ITabGroup & { count: number }> {
     const tabGroups = await this.getTabGroups({ title: tabGroupName })
-    const tabs = await this.getTabs(this.getCurrentTabQuery)
+    let tabs = await this.getTabs(this.getHighlightedTabsQuery)
+    if (tabs.length === 0) {
+      tabs = await this.getTabs(this.getCurrentTabQuery)
+    }
+    if (tabs.length === 0) throw new Error('no tabs to group')
     if (tabGroups.length === 0) {
       //tab group does not exist
       const groupId = await this.newGroup(tabs)
       const group = await this.updateTabGroup({ groupId, tabGroupName })
-      return { id: group.id, title: group.title || '' }
+      return { id: group.id, title: group.title || '', count: tabs.length }
     } else {
       //tab group exists
       const groupId = tabGroups[0].id
       await this.moveTabsToGroup({ groupId, tabs })
-      return { id: groupId, title: tabGroupName }
+      return { id: groupId, title: tabGroupName, count: tabs.length }
     }
   }
   public async collapseGroup({

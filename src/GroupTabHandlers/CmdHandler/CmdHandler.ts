@@ -145,8 +145,10 @@ export default class CmdHandler {
     if (cmd === Cmd.GROUP) {
       const resolved = await this.resolveGroupArg(args[0])
       if (resolved.err) return { err: resolved.err, msg: '' }
-      const { id, title } = await this.tabManager.addToGroup({ tabGroupName: resolved.name })
-      return { err: '', msg: `added group ${title} with group_id ${id}` }
+      const { id, title, count } = await this.tabManager.addToGroup({
+        tabGroupName: resolved.name,
+      })
+      return { err: '', msg: `added ${count} tab(s) to group ${title} (${id})` }
     }
     if (cmd === Cmd.TOGGLE) {
       const resolved = await this.resolveGroupArg(args[0])
